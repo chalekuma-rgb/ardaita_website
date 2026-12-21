@@ -2175,33 +2175,36 @@ class ResourcesPage extends StatelessWidget {
   ];
 
   static Uri buildDownloadUri(String assetPath) {
+    return Uri.base.resolveUri(Uri(path: assetPath));
+  }
+
+  static Uri buildHostedAssetUri(String assetPath) {
     final fileName = assetPath.replaceFirst('assets/', '');
-    final encodedFileName = Uri.encodeComponent(fileName);
     return Uri.parse(
-      'https://chalekuma-rgb.github.io/ardaita_website/assets/$encodedFileName',
+      'https://chalekuma-rgb.github.io/ardaita_website/assets/${Uri.encodeComponent(fileName)}',
     );
   }
 
   static Uri buildViewerUri(String assetPath) {
-    final rawUri = buildDownloadUri(assetPath);
-    final fileName = rawUri.pathSegments.last.toLowerCase();
-
-    if (fileName.endsWith('.pdf')) {
-      return Uri.parse(
-        'https://docs.google.com/viewer?embedded=true&url=${Uri.encodeComponent(rawUri.toString())}',
-      );
-    }
+    final hostedUri = buildHostedAssetUri(assetPath);
+    final fileName = hostedUri.pathSegments.last.toLowerCase();
 
     if (fileName.endsWith('.doc') ||
         fileName.endsWith('.docx') ||
         fileName.endsWith('.xls') ||
         fileName.endsWith('.xlsx')) {
       return Uri.parse(
-        'https://view.officeapps.live.com/op/embed.aspx?src=${Uri.encodeComponent(rawUri.toString())}',
+        'https://view.officeapps.live.com/op/view.aspx?src=${Uri.encodeComponent(hostedUri.toString())}',
       );
     }
 
-    return rawUri;
+    if (fileName.endsWith('.pdf')) {
+      return Uri.parse(
+        'https://docs.google.com/viewer?url=${Uri.encodeComponent(hostedUri.toString())}',
+      );
+    }
+
+    return hostedUri;
   }
 
   Future<void> _openResource(BuildContext context, String assetPath) async {
@@ -2279,9 +2282,9 @@ class ResourcesPage extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: 'Open document',
+                        tooltip: 'Open document in browser',
                         icon: const Icon(
-                          Icons.open_in_new_rounded,
+                          Icons.open_in_browser_rounded,
                           color: Colors.green,
                         ),
                         onPressed: () => _openResource(context, assetPath),
