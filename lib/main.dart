@@ -1,9 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:html' as html;
+import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'form_validators.dart';
@@ -18,6 +19,28 @@ Future<void> main() async {
 }
 
 final supabase = Supabase.instance.client;
+
+const List<Map<String, String>> _ascaBuiltInGalleryAssets = [
+  {'path': 'assets/Home_page.jpg', 'name': 'Home_page'},
+  {
+    'path': 'assets/The Chair and his Vice.jpg',
+    'name': 'The Chair and his Vice',
+  },
+  {'path': 'assets/Ardaita.jpg', 'name': 'Ardaita'},
+  {'path': 'assets/New_Logo.jpg', 'name': 'New logo'},
+  {'path': 'assets/Finance Team.jpg', 'name': 'Finance Team'},
+  {'path': 'assets/Legal Team.jpg', 'name': 'Legal Team'},
+  {'path': 'assets/Operational Team.jpg', 'name': 'Operational Team'},
+  {'path': 'assets/Public relations team.jpg', 'name': 'Public relations team'},
+  {'path': 'assets/Team Adama.jpg', 'name': 'Team Adama'},
+  {'path': 'assets/Team Addis Ababa (2).jpg', 'name': 'Team Addis Ababa (2)'},
+  {'path': 'assets/Team Addis Ababa.jpg', 'name': 'Team Addis Ababa'},
+  {'path': 'assets/Team Adraita.jpg', 'name': 'Team Adraita'},
+  {'path': 'assets/Team Ardaita (2).jpg', 'name': 'Team Ardaita (2)'},
+  {'path': 'assets/Team Ardaita.jpg', 'name': 'Team Ardaita'},
+  {'path': 'assets/Team Assela.jpg', 'name': 'Team Assela'},
+  {'path': 'assets/Team Hawasa.jpg', 'name': 'Team Hawasa'},
+];
 
 class MyTrendingWebApp extends StatelessWidget {
   const MyTrendingWebApp({super.key});
@@ -317,6 +340,7 @@ class _MainLayoutState extends State<MainLayout> {
     VolunteerWrapper(initialSubTab: _volunteerSubTab),
     const ContactUsPage(),
     const DonatePage(),
+    const AdminPage(),
   ];
 
   List<Widget> _buildDesktopActions() => [
@@ -326,6 +350,7 @@ class _MainLayoutState extends State<MainLayout> {
     _buildVolunteerMenu(),
     _buildTopMenuItem(4, 'Contact Us'),
     _buildTopMenuItem(5, 'Donate'),
+    _buildTopMenuItem(6, 'Admin'),
     const SizedBox(width: 20),
   ];
 
@@ -399,6 +424,7 @@ class _MainLayoutState extends State<MainLayout> {
                     _buildDrawerItem('Volunteer', 3, subTab: 0),
                     _buildDrawerItem('Contact Us', 4),
                     _buildDrawerItem('Donate', 5),
+                    _buildDrawerItem('Admin', 6),
                   ],
                 ),
               ),
@@ -1193,73 +1219,6 @@ class WhoWeAreTab extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           Text(
-            'Why the Association Was Established',
-            style: Theme.of(context).textTheme.displayMedium,
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'The association brings people connected to Ardaita together around a shared commitment to unity, opportunity, and lasting community wellbeing.',
-            style: TextStyle(fontSize: 18, height: 1.6, color: Colors.black87),
-          ),
-          const SizedBox(height: 28),
-          _buildRationaleCard(
-            context,
-            number: '01',
-            title: 'To Preserve Unity and Strengthen Lifelong Relationships',
-            english:
-                'The Association is established to preserve and strengthen the bonds of unity, brotherhood, and sisterhood among individuals connected to Ardaita.',
-            amharic:
-                'አንድነትን ለማስጠበቅ እና የረጅም ጊዜ ግንኙነቶችን ለማጠናከር (ማህበሩ ከአርዳይታ ጋር የተያያዙ ግለሰቦች መካከል ያለውን የአንድነት፣ የወንድማማችነት እና የእህትማማችነት ትስስር ለማስጠበቅ እና ለማጠናከር ይመሰረታል።)',
-            oromo:
-                'Sababoota Maaliif Waldaan Hundeeffamaa? a. Tokkummaa Eeguufi Hariiroo Yeroo Dheeraa Cimsuuf (Waldaan kun namoota Ardaita waliin walqabatan gidduutti tokkummaa, obbolummaa fi obboleettiummaa jabeessuufi eeguuf hundeeffameera.)',
-          ),
-          _buildRationaleCard(
-            context,
-            number: '02',
-            title: 'To Provide Organized and Transparent Community Support',
-            english:
-                'The Association is established to create a transparent and organized system through which members can collectively support education, health, vulnerable groups, and other social priorities in a fair and accountable manner.',
-            amharic:
-                'የተደራጀ እና ግልፅ የማህበረሰብ ድጋፍ ለማቅረብ (ማህበሩ አባላት በተባበሩ መንገድ ትምህርት፣ ጤና፣ ለተጋለጡ ቡድኖች እና ሌሎች ማህበራዊ ቅድሚያዎች ድጋፍ እንዲያደርጉ ፍትሃዊ እና ተጠያቂ የሆነ ግልፅ እና የተደራጀ ስርዓት ለመፍጠር ይመሰረታል።)',
-            oromo:
-                'Deeggarsa Hawaasaa Qindaa’aa fi Iftoomina Qabu Kennuuf (Waldaan kun sirna iftoominaa fi qindoomina qabu ijaaruuf hundeeffameera; kanaan miseensonni haala haqaa fi itti gaafatamummaa qabuun barnoota, fayyaa, gareewwan miidhamoo fi dhimma hawaasummaa biroo irratti waloon deeggarsa kennu danda’u.)',
-          ),
-          _buildRationaleCard(
-            context,
-            number: '03',
-            title: 'To Promote Sustainable Social and Economic Development',
-            english:
-                'The Association is established to mobilize resources, knowledge, and networks to promote education, health, environmental protection, livelihood improvement, and social care in a coordinated way.',
-            amharic:
-                'ዘላቂ ማህበራዊ እና ኢኮኖሚያዊ ልማት ለማበረታታት (ማህበሩ ትምህርት፣ ጤና፣ አካባቢ ጥበቃ፣ የኑሮ ማሻሻያ እና ማህበራዊ እንክብካቤ በተቀናጀ መንገድ እንዲጎለብቱ ሀብት፣ እውቀት እና አውታረ መረቦችን ለማቅረብ ይመሰረታል።)',
-            oromo:
-                'Misooma Hawaasummaa fi Dinagdee Itti Fufiinsa Qabu Jajjabeessuuf (Waldaan kun qabeenya, beekumsa fi walitti hidhamiinsa namootaa kakaasuudhaan barnoota, fayyaa, eegumsa naannoo, fooyya’iinsa jireenyaa fi tajaajila hawaasummaa haala qindaa’een guddisuuf hundeeffameera.)',
-          ),
-          _buildRationaleCard(
-            context,
-            number: '04',
-            title:
-                'To Ensure Inclusiveness Across Location, Income, and Background',
-            english:
-                'The Association is established to provide an inclusive platform where all eligible members, regardless of location or economic capacity, can participate meaningfully and contribute according to their ability.',
-            amharic:
-                'በአካባቢ፣ በገቢ እና በመሠረታዊ አይነቶች ሁሉ ላይ አካታችነትን ለማረጋገጥ (ማህበሩ ሁሉም ብቁ አባላት ከየትኛውም አካባቢ ወይም የኢኮኖሚ አቅም ምንም ሆነ ተሳትፎ እንዲያደርጉ እና በአቅማቸው መሰረት እንዲያበረክቱ የሚያስችል አካታች መድረክ ለመፍጠር ይመሰረታል።)',
-            oromo:
-                'Hirmaachisummaa Hunda Hammataa Mirkaneessuuf (Waldaan kun miseensonni ulaagaa guutan hundi, bakka jireenyaa ykn haala dinagdee isaanii osoo hin ilaalin, hiika qabuun akka hirmaatanii fi dandeettii isaanii irratti hundaa’uun akka gumaachan waltajjii hunda hammataa ta’e uumuuf hundeeffameera.)',
-          ),
-          _buildRationaleCard(
-            context,
-            number: '05',
-            title: 'To Build a Foundation for Future Generations',
-            english:
-                'The Association is established not only for present needs but also to create a lasting institutional foundation that promotes intergenerational solidarity and long-term community resilience.',
-            amharic:
-                'ለወደፊት ትውልዶች መሠረት ለመገንባት (ማህበሩ የዛሬን ፍላጎቶች ብቻ ሳይሆን ትውልድ ተሻጋሪ አንድነትን እና የረጅም ጊዜ የማህበረሰብ ብርታትን የሚያበረታታ ዘላቂ የተቋማዊ መሠረት ለመፍጠር ይመሰረታል።)',
-            oromo:
-                'Bu’uura Dhaloota Itti Aanuu Ijaaruuuf (Waldaan kun fedhii yeroo ammaa qofaaf osoo hin taane, tokkummaa dhaloota gidduutti jiru cimsuufi jabina hawaasaa yeroo dheeraa tiksu bu’uura dhaabbataa fi waaraa uumuuf hundeeffameera.)',
-          ),
-          const SizedBox(height: 48),
-          Text(
             'Organizational Structure',
             style: Theme.of(context).textTheme.displayMedium,
           ),
@@ -1395,6 +1354,73 @@ class WhoWeAreTab extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(height: 64),
+          Text(
+            'Why the Association Was Established',
+            style: Theme.of(context).textTheme.displayMedium,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'The association brings people connected to Ardaita together around a shared commitment to unity, opportunity, and lasting community wellbeing.',
+            style: TextStyle(fontSize: 18, height: 1.6, color: Colors.black87),
+          ),
+          const SizedBox(height: 28),
+          _buildRationaleCard(
+            context,
+            number: '01',
+            title: 'To Preserve Unity and Strengthen Lifelong Relationships',
+            english:
+                'The Association is established to preserve and strengthen the bonds of unity, brotherhood, and sisterhood among individuals connected to Ardaita.',
+            amharic:
+                'አንድነትን ለማስጠበቅ እና የረጅም ጊዜ ግንኙነቶችን ለማጠናከር (ማህበሩ ከአርዳይታ ጋር የተያያዙ ግለሰቦች መካከል ያለውን የአንድነት፣ የወንድማማችነት እና የእህትማማችነት ትስስር ለማስጠበቅ እና ለማጠናከር ይመሰረታል።)',
+            oromo:
+                'Sababoota Maaliif Waldaan Hundeeffamaa? a. Tokkummaa Eeguufi Hariiroo Yeroo Dheeraa Cimsuuf (Waldaan kun namoota Ardaita waliin walqabatan gidduutti tokkummaa, obbolummaa fi obboleettiummaa jabeessuufi eeguuf hundeeffameera.)',
+          ),
+          _buildRationaleCard(
+            context,
+            number: '02',
+            title: 'To Provide Organized and Transparent Community Support',
+            english:
+                'The Association is established to create a transparent and organized system through which members can collectively support education, health, vulnerable groups, and other social priorities in a fair and accountable manner.',
+            amharic:
+                'የተደራጀ እና ግልፅ የማህበረሰብ ድጋፍ ለማቅረብ (ማህበሩ አባላት በተባበሩ መንገድ ትምህርት፣ ጤና፣ ለተጋለጡ ቡድኖች እና ሌሎች ማህበራዊ ቅድሚያዎች ድጋፍ እንዲያደርጉ ፍትሃዊ እና ተጠያቂ የሆነ ግልፅ እና የተደራጀ ስርዓት ለመፍጠር ይመሰረታል።)',
+            oromo:
+                'Deeggarsa Hawaasaa Qindaa’aa fi Iftoomina Qabu Kennuuf (Waldaan kun sirna iftoominaa fi qindoomina qabu ijaaruuf hundeeffameera; kanaan miseensonni haala haqaa fi itti gaafatamummaa qabuun barnoota, fayyaa, gareewwan miidhamoo fi dhimma hawaasummaa biroo irratti waloon deeggarsa kennu danda’u.)',
+          ),
+          _buildRationaleCard(
+            context,
+            number: '03',
+            title: 'To Promote Sustainable Social and Economic Development',
+            english:
+                'The Association is established to mobilize resources, knowledge, and networks to promote education, health, environmental protection, livelihood improvement, and social care in a coordinated way.',
+            amharic:
+                'ዘላቂ ማህበራዊ እና ኢኮኖሚያዊ ልማት ለማበረታታት (ማህበሩ ትምህርት፣ ጤና፣ አካባቢ ጥበቃ፣ የኑሮ ማሻሻያ እና ማህበራዊ እንክብካቤ በተቀናጀ መንገድ እንዲጎለብቱ ሀብት፣ እውቀት እና አውታረ መረቦችን ለማቅረብ ይመሰረታል።)',
+            oromo:
+                'Misooma Hawaasummaa fi Dinagdee Itti Fufiinsa Qabu Jajjabeessuuf (Waldaan kun qabeenya, beekumsa fi walitti hidhamiinsa namootaa kakaasuudhaan barnoota, fayyaa, eegumsa naannoo, fooyya’iinsa jireenyaa fi tajaajila hawaasummaa haala qindaa’een guddisuuf hundeeffameera.)',
+          ),
+          _buildRationaleCard(
+            context,
+            number: '04',
+            title:
+                'To Ensure Inclusiveness Across Location, Income, and Background',
+            english:
+                'The Association is established to provide an inclusive platform where all eligible members, regardless of location or economic capacity, can participate meaningfully and contribute according to their ability.',
+            amharic:
+                'በአካባቢ፣ በገቢ እና በመሠረታዊ አይነቶች ሁሉ ላይ አካታችነትን ለማረጋገጥ (ማህበሩ ሁሉም ብቁ አባላት ከየትኛውም አካባቢ ወይም የኢኮኖሚ አቅም ምንም ሆነ ተሳትፎ እንዲያደርጉ እና በአቅማቸው መሰረት እንዲያበረክቱ የሚያስችል አካታች መድረክ ለመፍጠር ይመሰረታል።)',
+            oromo:
+                'Hirmaachisummaa Hunda Hammataa Mirkaneessuuf (Waldaan kun miseensonni ulaagaa guutan hundi, bakka jireenyaa ykn haala dinagdee isaanii osoo hin ilaalin, hiika qabuun akka hirmaatanii fi dandeettii isaanii irratti hundaa’uun akka gumaachan waltajjii hunda hammataa ta’e uumuuf hundeeffameera.)',
+          ),
+          _buildRationaleCard(
+            context,
+            number: '05',
+            title: 'To Build a Foundation for Future Generations',
+            english:
+                'The Association is established not only for present needs but also to create a lasting institutional foundation that promotes intergenerational solidarity and long-term community resilience.',
+            amharic:
+                'ለወደፊት ትውልዶች መሠረት ለመገንባት (ማህበሩ የዛሬን ፍላጎቶች ብቻ ሳይሆን ትውልድ ተሻጋሪ አንድነትን እና የረጅም ጊዜ የማህበረሰብ ብርታትን የሚያበረታታ ዘላቂ የተቋማዊ መሠረት ለመፍጠር ይመሰረታል።)',
+            oromo:
+                'Bu’uura Dhaloota Itti Aanuu Ijaaruuuf (Waldaan kun fedhii yeroo ammaa qofaaf osoo hin taane, tokkummaa dhaloota gidduutti jiru cimsuufi jabina hawaasaa yeroo dheeraa tiksu bu’uura dhaabbataa fi waaraa uumuuf hundeeffameera.)',
+          ),
           const SizedBox(height: 64),
           Text(
             'Authority & Governance',
@@ -2146,101 +2172,38 @@ class ProjectsPage extends StatelessWidget {
 class ResourcesPage extends StatelessWidget {
   const ResourcesPage({super.key});
 
-  static const List<Map<String, String>> _resources = [
-    {
-      'name': 'Ardaita_English Vesrion.docx',
-      'assetPath': 'assets/Ardaita_English Vesrion.docx',
-      'description': 'Community development document in English',
-    },
-    {
-      'name': '1.doc',
-      'assetPath': 'assets/1.doc',
-      'description': 'Board establishement document in Amharic',
-    },
-    {
-      'name': '2.docx',
-      'assetPath': 'assets/2.docx',
-      'description': 'Board establishement document in Amharic',
-    },
-    {
-      'name': '3.docx',
-      'assetPath': 'assets/3.docx',
-      'description': 'Board establishement document in Amharic',
-    },
-    {
-      'name': 'Members_Mapping_ and_Registration_Form_04Feb26.xlsx',
-      'assetPath': 'assets/Members_Mapping_ and_Registration_Form_04Feb26.xlsx',
-      'description': 'Member mapping and registration spreadsheet',
-    },
-  ];
+  Future<List<Map<String, dynamic>>> _loadPublicDocuments() async {
+    final rows = await supabase
+        .from('documents')
+        .select(
+          'id,title,description,file_name,storage_path,bucket_name,file_type,sort_order',
+        )
+        .eq('is_published', true)
+        .eq('bucket_name', 'Documents')
+        .order('sort_order', ascending: true)
+        .order('created_at', ascending: false);
 
-  static Uri buildDownloadUri(String assetPath) {
-    return Uri.base.resolveUri(Uri(path: assetPath));
+    return List<Map<String, dynamic>>.from(rows);
   }
 
-  static Uri buildHostedAssetUri(String assetPath) {
-    final fileName = assetPath.replaceFirst('assets/', '');
-    return Uri.parse(
-      'https://chalekuma-rgb.github.io/ardaita_website/assets/${Uri.encodeComponent(fileName)}',
-    );
-  }
+  Future<void> _openDocument(
+    BuildContext context,
+    Map<String, dynamic> document,
+  ) async {
+    try {
+      final bucket = (document['bucket_name'] ?? 'Documents').toString();
+      final path = document['storage_path'].toString();
+      final url = bucket == 'Documents'
+          ? supabase.storage.from(bucket).getPublicUrl(path)
+          : await supabase.storage.from(bucket).createSignedUrl(path, 600);
 
-  static Uri buildViewerUri(String assetPath) {
-    final hostedUri = buildHostedAssetUri(assetPath);
-    final fileName = hostedUri.pathSegments.last.toLowerCase();
-
-    if (fileName.endsWith('.doc') ||
-        fileName.endsWith('.docx') ||
-        fileName.endsWith('.xls') ||
-        fileName.endsWith('.xlsx')) {
-      return Uri.parse(
-        'https://view.officeapps.live.com/op/view.aspx?src=${Uri.encodeComponent(hostedUri.toString())}',
-      );
-    }
-
-    if (fileName.endsWith('.pdf')) {
-      return Uri.parse(
-        'https://docs.google.com/viewer?url=${Uri.encodeComponent(hostedUri.toString())}',
-      );
-    }
-
-    return hostedUri;
-  }
-
-  Future<void> _openResource(BuildContext context, String assetPath) async {
-    final resourceUri = buildViewerUri(assetPath);
-    final opened = await launchUrl(resourceUri, webOnlyWindowName: '_blank');
-
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to open the selected resource.')),
-      );
-    }
-  }
-
-  Future<void> _downloadResource(BuildContext context, String assetPath) async {
-    final downloadUri = buildDownloadUri(assetPath);
-    final fileName = assetPath.replaceFirst('assets/', '');
-
-    if (kIsWeb) {
-      final anchor = html.AnchorElement(href: downloadUri.toString())
-        ..target = '_blank'
-        ..rel = 'noopener'
-        ..setAttribute('download', fileName);
-      html.document.body?.children.add(anchor);
-      anchor.click();
-      anchor.remove();
-      return;
-    }
-
-    final opened = await launchUrl(downloadUri, webOnlyWindowName: '_blank');
-
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to download the selected resource.'),
-        ),
-      );
+      html.window.open(url, '_blank');
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Unable to open document: $e')));
+      }
     }
   }
 
@@ -2259,47 +2222,71 @@ class ResourcesPage extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-              itemCount: _resources.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final resource = _resources[index];
-                final fileName = resource['name']!;
-                final assetPath = resource['assetPath']!;
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF2E7D32),
-                    child: Icon(Icons.description, color: Colors.white),
+            child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _loadPublicDocuments(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'Documents are temporarily unavailable. '
+                        'Please try again later.\\n${snapshot.error}',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
+
+                final documents = snapshot.data ?? [];
+                if (documents.isEmpty) {
+                  return const Center(
+                    child: Text('No public documents have been published yet.'),
+                  );
+                }
+
+                return ListView.separated(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 40,
+                    vertical: 20,
                   ),
-                  title: Text(
-                    fileName,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  subtitle: Text(resource['description']!),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Open document in browser',
+                  itemCount: documents.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final document = documents[index];
+                    final title =
+                        (document['title'] ??
+                                document['file_name'] ??
+                                'Untitled document')
+                            .toString();
+                    final description = (document['description'] ?? '')
+                        .toString();
+
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      leading: const CircleAvatar(
+                        backgroundColor: Color(0xFF2E7D32),
+                        child: Icon(Icons.description, color: Colors.white),
+                      ),
+                      title: Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: description.isEmpty ? null : Text(description),
+                      trailing: IconButton(
+                        tooltip: 'Open document',
                         icon: const Icon(
-                          Icons.open_in_browser_rounded,
+                          Icons.open_in_new_rounded,
                           color: Colors.green,
                         ),
-                        onPressed: () => _openResource(context, assetPath),
+                        onPressed: () => _openDocument(context, document),
                       ),
-                      IconButton(
-                        tooltip: 'Download document',
-                        icon: const Icon(
-                          Icons.download_rounded,
-                          color: Colors.green,
-                        ),
-                        onPressed: () => _downloadResource(context, assetPath),
-                      ),
-                    ],
-                  ),
-                  onTap: () => _openResource(context, assetPath),
+                      onTap: () => _openDocument(context, document),
+                    );
+                  },
                 );
               },
             ),
@@ -2310,14 +2297,1648 @@ class ResourcesPage extends StatelessWidget {
   }
 }
 
-class GalleryPage extends StatelessWidget {
+class AdminPage extends StatefulWidget {
+  const AdminPage({super.key});
+
+  @override
+  State<AdminPage> createState() => _AdminPageState();
+}
+
+class _AdminPageState extends State<AdminPage> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _galleryTitleController = TextEditingController();
+
+  bool _loading = false;
+  bool _uploading = false;
+  String? _error;
+  String? _role;
+  String _selectedBucket = 'Documents';
+  late Future<List<Map<String, dynamic>>> _documentsFuture;
+  late Future<List<Map<String, dynamic>>> _galleryImagesFuture;
+  late Future<List<Map<String, dynamic>>> _adminAccountsFuture;
+
+  bool get _signedIn => supabase.auth.currentUser != null;
+  bool get _canManage => _role == 'admin' || _role == 'editor';
+  bool get _canDelete => _role == 'admin';
+
+  @override
+  void initState() {
+    super.initState();
+    _documentsFuture = Future.value(<Map<String, dynamic>>[]);
+    _galleryImagesFuture = Future.value(<Map<String, dynamic>>[]);
+    _adminAccountsFuture = Future.value(<Map<String, dynamic>>[]);
+    _refreshAccess();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _galleryTitleController.dispose();
+    super.dispose();
+  }
+
+  // Use the backend's SECURITY DEFINER role function rather than relying on
+  // direct reads from admin_users, whose RLS may intentionally be restrictive.
+  Future<void> _refreshAccess() async {
+    final user = supabase.auth.currentUser;
+    if (user == null) {
+      if (mounted) {
+        setState(() {
+          _role = null;
+          _documentsFuture = Future.value(<Map<String, dynamic>>[]);
+          _galleryImagesFuture = Future.value(<Map<String, dynamic>>[]);
+          _adminAccountsFuture = Future.value(<Map<String, dynamic>>[]);
+        });
+      }
+      return;
+    }
+
+    try {
+      final result = await supabase.rpc('current_asca_role');
+      final role = result?.toString().toLowerCase();
+
+      if (!mounted) return;
+      if (role != 'admin' && role != 'editor') {
+        await supabase.auth.signOut();
+        if (!mounted) return;
+        setState(() {
+          _role = null;
+          _error =
+              'This account is not authorized to access the ASCA dashboard.';
+        });
+        return;
+      }
+
+      setState(() {
+        _role = role;
+        _error = null;
+        _documentsFuture = _loadAllDocuments();
+        _galleryImagesFuture = _canManage
+            ? _loadAllGalleryImages()
+            : Future.value(<Map<String, dynamic>>[]);
+        _adminAccountsFuture = _canDelete
+            ? _loadAdminAccounts()
+            : Future.value(<Map<String, dynamic>>[]);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _role = null;
+        _error =
+            'Unable to verify your ASCA role using current_asca_role(): $e';
+      });
+    }
+  }
+
+  Future<void> _signIn() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      await supabase.auth.signInWithPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      await _refreshAccess();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Sign-in failed: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAllDocuments() async {
+    final rows = await supabase
+        .from('documents')
+        .select()
+        .order('sort_order', ascending: true)
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAllGalleryImages() async {
+    final rows = await supabase
+        .from('gallery_images')
+        .select()
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _reloadGalleryImages() {
+    if (!mounted || !_canManage) return;
+    setState(() {
+      _galleryImagesFuture = _loadAllGalleryImages();
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAdminAccounts() async {
+    final rows = await supabase
+        .from('admin_users')
+        .select('user_id, role')
+        .order('role')
+        .order('user_id');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _reloadAdminAccounts() {
+    if (!mounted || !_canDelete) return;
+    setState(() {
+      _adminAccountsFuture = _loadAdminAccounts();
+    });
+  }
+
+  void _reloadDocuments() {
+    if (!mounted) return;
+    setState(() {
+      _documentsFuture = _loadAllDocuments();
+    });
+  }
+
+  Future<({String name, Uint8List bytes, String mimeType})?>
+  _chooseBrowserFile({String accept = '*/*'}) async {
+    // Open the browser's native file picker.
+    final input = html.FileUploadInputElement()
+      ..accept = accept
+      ..multiple = false;
+
+    input.click();
+
+    // Wait until the user selects a file (or closes the picker).
+    await input.onChange.first;
+    final files = input.files;
+    if (files == null || files.isEmpty) return null;
+
+    final file = files.first;
+    final reader = html.FileReader();
+
+    // Read as a Data URL. This avoids relying on the browser's JavaScript
+    // ArrayBuffer being exposed as a Dart ByteBuffer in every runtime.
+    final loadFuture = reader.onLoad.first;
+    final errorFuture = reader.onError.first;
+    reader.readAsDataUrl(file);
+
+    try {
+      await Future.any([loadFuture, errorFuture]);
+    } catch (e) {
+      throw Exception('The browser could not read the selected file: $e');
+    }
+
+    final result = reader.result;
+    if (result is! String) {
+      throw Exception('The browser returned an invalid file-reading result.');
+    }
+
+    final commaIndex = result.indexOf(',');
+    if (commaIndex < 0 || commaIndex == result.length - 1) {
+      throw Exception('The selected file could not be decoded.');
+    }
+
+    final base64Content = result.substring(commaIndex + 1);
+    late final Uint8List bytes;
+    try {
+      bytes = Uint8List.fromList(base64Decode(base64Content));
+    } on FormatException catch (e) {
+      throw Exception('The selected file contains invalid data: $e');
+    }
+
+    if (bytes.isEmpty) {
+      throw Exception('The selected file is empty.');
+    }
+
+    final mimeType = file.type.isNotEmpty
+        ? file.type
+        : 'application/octet-stream';
+
+    return (name: file.name, bytes: bytes, mimeType: mimeType);
+  }
+
+  String _safeFileName(String name) {
+    return name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+  }
+
+  String? _galleryImageMimeType(String name, String mimeType) {
+    if (mimeType.toLowerCase().startsWith('image/')) return mimeType;
+
+    final extension = name.split('.').last.toLowerCase();
+    const imageMimeTypes = <String, String>{
+      'avif': 'image/avif',
+      'bmp': 'image/bmp',
+      'gif': 'image/gif',
+      'heic': 'image/heic',
+      'heif': 'image/heif',
+      'ico': 'image/x-icon',
+      'jfif': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'jpg': 'image/jpeg',
+      'png': 'image/png',
+      'svg': 'image/svg+xml',
+      'tif': 'image/tiff',
+      'tiff': 'image/tiff',
+      'webp': 'image/webp',
+    };
+    return imageMimeTypes[extension];
+  }
+
+  Future<void> _toggleGalleryPublished(
+    Map<String, dynamic> image,
+    bool isPublished,
+  ) async {
+    if (!_canManage) return;
+
+    try {
+      await supabase
+          .from('gallery_images')
+          .update({'is_published': isPublished})
+          .eq('id', image['id']);
+
+      _reloadGalleryImages();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isPublished
+                  ? 'Gallery image published.'
+                  : 'Gallery image unpublished.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Could not update publication status: $e';
+        });
+      }
+    }
+  }
+
+  Future<void> _uploadDocument() async {
+    if (!_canManage) return;
+    if (_titleController.text.trim().isEmpty) {
+      setState(() => _error = 'Enter a document title before uploading.');
+      return;
+    }
+
+    setState(() {
+      _uploading = true;
+      _error = null;
+    });
+
+    String? uploadedPath;
+    try {
+      final selected = await _chooseBrowserFile();
+      if (selected == null) return;
+
+      // The destination is selected explicitly so confidential files can be
+      // uploaded to the private bucket instead of being made publicly readable.
+      final targetBucket = _selectedBucket;
+      if (targetBucket != 'Documents' && targetBucket != 'Private-Documents') {
+        throw Exception('Please select a valid storage destination.');
+      }
+      final targetFolder = targetBucket == 'Private-Documents'
+          ? 'private-documents'
+          : 'documents';
+      uploadedPath =
+          '$targetFolder/${DateTime.now().microsecondsSinceEpoch}_${_safeFileName(selected.name)}';
+
+      await supabase.storage
+          .from(targetBucket)
+          .uploadBinary(
+            uploadedPath,
+            selected.bytes,
+            fileOptions: FileOptions(
+              contentType: selected.mimeType,
+              upsert: false,
+              headers: {
+                'Content-Disposition':
+                    'inline; filename="${_safeFileName(selected.name)}"',
+              },
+            ),
+          );
+
+      await supabase.from('documents').insert({
+        'title': _titleController.text.trim(),
+        'description': _descriptionController.text.trim(),
+        'file_name': selected.name,
+        'storage_path': uploadedPath,
+        'bucket_name': targetBucket,
+        'file_type': selected.mimeType,
+        'is_published': false,
+        'sort_order': 0,
+        'created_by': supabase.auth.currentUser!.id,
+      });
+
+      _titleController.clear();
+      _descriptionController.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Document uploaded as an unpublished draft.'),
+          ),
+        );
+        _reloadDocuments();
+      }
+    } catch (e) {
+      // Avoid leaving an orphaned object if its metadata row could not be saved.
+      if (uploadedPath != null) {
+        try {
+          // Cleanup is allowed by the Admin-only DELETE policy. If an Editor
+          // upload's metadata insert fails, report the orphan for Admin cleanup.
+          if (_canDelete) {
+            await supabase.storage.from(_selectedBucket).remove([uploadedPath]);
+          }
+        } catch (_) {
+          // The original upload/insert error is more useful to display.
+        }
+      }
+      if (mounted) setState(() => _error = 'Upload failed: $e');
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _moveDocument(
+    Map<String, dynamic> document,
+    int direction,
+    List<Map<String, dynamic>> documents,
+  ) async {
+    if (!_canManage) return;
+    final currentIndex = documents.indexWhere(
+      (item) => item['id'] == document['id'],
+    );
+    final targetIndex = currentIndex + direction;
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= documents.length)
+      return;
+
+    // Re-number the complete visible sequence. This also works when older
+    // records all have the default sort_order of zero.
+    final reordered = List<Map<String, dynamic>>.from(documents);
+    final moved = reordered.removeAt(currentIndex);
+    reordered.insert(targetIndex, moved);
+
+    try {
+      for (var index = 0; index < reordered.length; index++) {
+        await supabase
+            .from('documents')
+            .update({'sort_order': index})
+            .eq('id', reordered[index]['id']);
+      }
+      _reloadDocuments();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Could not reorder documents: $e');
+    }
+  }
+
+  Future<void> _togglePublished(
+    Map<String, dynamic> document,
+    bool value,
+  ) async {
+    if (!_canManage) return;
+    try {
+      await supabase
+          .from('documents')
+          .update({'is_published': value})
+          .eq('id', document['id']);
+      _reloadDocuments();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Could not update publication status: $e');
+      }
+    }
+  }
+
+  Future<void> _editDocument(Map<String, dynamic> document) async {
+    if (!_canManage) return;
+
+    final title = TextEditingController(
+      text: document['title']?.toString() ?? '',
+    );
+    final description = TextEditingController(
+      text: document['description']?.toString() ?? '',
+    );
+
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Edit document details'),
+        content: SizedBox(
+          width: 460,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: title,
+                decoration: const InputDecoration(labelText: 'Title'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: description,
+                minLines: 2,
+                maxLines: 4,
+                decoration: const InputDecoration(labelText: 'Description'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (save == true) {
+      try {
+        await supabase
+            .from('documents')
+            .update({
+              'title': title.text.trim(),
+              'description': description.text.trim(),
+            })
+            .eq('id', document['id']);
+        _reloadDocuments();
+      } catch (e) {
+        if (mounted) {
+          setState(() => _error = 'Could not save document details: $e');
+        }
+      }
+    }
+    title.dispose();
+    description.dispose();
+  }
+
+  // Replacement uploads a new object in the SAME bucket and then updates the
+  // documents row. Editors cannot delete old Storage objects under the
+  // configured policies, so only Admins attempt old-object cleanup.
+  Future<void> _replaceDocumentFile(Map<String, dynamic> document) async {
+    if (!_canManage) return;
+
+    final bucket = document['bucket_name']?.toString();
+    final oldPath = document['storage_path']?.toString();
+    if (bucket != 'Documents' && bucket != 'Private-Documents') {
+      setState(
+        () => _error = 'This document has an unsupported storage bucket.',
+      );
+      return;
+    }
+
+    setState(() {
+      _uploading = true;
+      _error = null;
+    });
+
+    String? newPath;
+    try {
+      final selected = await _chooseBrowserFile();
+      if (selected == null) return;
+
+      final targetFolder = bucket == 'Private-Documents'
+          ? 'private-documents'
+          : 'documents';
+      newPath =
+          '$targetFolder/${DateTime.now().microsecondsSinceEpoch}_${_safeFileName(selected.name)}';
+
+      await supabase.storage
+          .from(bucket!)
+          .uploadBinary(
+            newPath,
+            selected.bytes,
+            fileOptions: FileOptions(
+              contentType: selected.mimeType,
+              upsert: false,
+              headers: {
+                'Content-Disposition':
+                    'inline; filename="${_safeFileName(selected.name)}"',
+              },
+            ),
+          );
+
+      try {
+        await supabase
+            .from('documents')
+            .update({
+              'file_name': selected.name,
+              'storage_path': newPath,
+              'file_type': selected.mimeType,
+            })
+            .eq('id', document['id']);
+      } catch (updateError) {
+        // Keep metadata pointing at the old file if the row update fails.
+        // Storage DELETE is Admin-only, so Editors cannot clean up this object.
+        if (_canDelete) {
+          try {
+            await supabase.storage.from(bucket).remove([newPath]);
+          } catch (_) {}
+        }
+        rethrow;
+      }
+
+      // Storage DELETE is Admin-only. An Editor can replace the file metadata,
+      // but cannot remove the previous object; an Admin can clean it up.
+      if (_canDelete && oldPath != null && oldPath.isNotEmpty) {
+        try {
+          await supabase.storage.from(bucket).remove([oldPath]);
+        } catch (cleanupError) {
+          if (mounted) {
+            setState(() {
+              _error =
+                  'File replaced, but the previous file could not be removed: $cleanupError';
+            });
+          }
+        }
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Document file replaced successfully.')),
+        );
+        _reloadDocuments();
+      }
+    } catch (e) {
+      if (newPath != null && _canDelete) {
+        try {
+          await supabase.storage.from(bucket!).remove([newPath]);
+        } catch (_) {}
+      }
+      if (mounted) setState(() => _error = 'File replacement failed: $e');
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _openManagedDocument(Map<String, dynamic> document) async {
+    try {
+      final bucket = document['bucket_name'].toString();
+      final path = document['storage_path'].toString();
+
+      // Public-bucket URLs are public irrespective of is_published.
+      // Private files are only opened through short-lived signed URLs.
+      final url = bucket == 'Documents'
+          ? supabase.storage.from(bucket).getPublicUrl(path)
+          : await supabase.storage.from(bucket).createSignedUrl(path, 600);
+
+      html.window.open(url, '_blank');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Could not open document: $e');
+    }
+  }
+
+  Future<void> _deleteDocument(Map<String, dynamic> document) async {
+    if (!_canDelete) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete document?'),
+        content: Text(
+          'This permanently deletes "${document['title']}" and its stored file.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final bucket = document['bucket_name'].toString();
+      final path = document['storage_path'].toString();
+
+      // Remove the object first. If Storage denies deletion, retain its DB row.
+      await supabase.storage.from(bucket).remove([path]);
+      await supabase.from('documents').delete().eq('id', document['id']);
+      _reloadDocuments();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"${document['title']}" was deleted successfully.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Delete failed: $e');
+    }
+  }
+
+  Future<void> _uploadGalleryImage() async {
+    if (!_canManage) return;
+    setState(() {
+      _uploading = true;
+      _error = null;
+    });
+
+    String? uploadedPath;
+    try {
+      final selected = await _chooseBrowserFile(
+        accept:
+            'image/*,.svg,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.ico,.jpg,.jpeg,.png,.webp',
+      );
+      if (selected == null) return;
+      final imageMimeType = _galleryImageMimeType(
+        selected.name,
+        selected.mimeType,
+      );
+      if (imageMimeType == null) {
+        throw Exception('Please select a supported image file.');
+      }
+
+      final safeName = _safeFileName(selected.name);
+      uploadedPath =
+          'images/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+
+      await supabase.storage
+          .from('Gallery')
+          .uploadBinary(
+            uploadedPath,
+            selected.bytes,
+            fileOptions: FileOptions(
+              contentType: imageMimeType,
+              upsert: false,
+              headers: {'Content-Disposition': 'inline; filename="$safeName"'},
+            ),
+          );
+
+      try {
+        await supabase.from('gallery_images').insert({
+          'title': _galleryTitleController.text.trim().isEmpty
+              ? selected.name
+              : _galleryTitleController.text.trim(),
+          'file_name': selected.name,
+          'storage_path': uploadedPath,
+          'file_type': imageMimeType,
+          'is_published': false,
+          'created_by': supabase.auth.currentUser!.id,
+        });
+      } catch (metadataError) {
+        if (_canDelete) {
+          await supabase.storage.from('Gallery').remove([uploadedPath]);
+        } else {
+          throw Exception(
+            'Gallery metadata could not be saved. '
+            'The uploaded file remains in Storage for administrator cleanup. '
+            'Details: $metadataError',
+          );
+        }
+        rethrow;
+      }
+
+      _galleryTitleController.clear();
+      _reloadGalleryImages();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gallery image uploaded successfully.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Gallery upload failed: $e');
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _importBuiltInGalleryImages() async {
+    if (!_canDelete) return;
+    setState(() {
+      _uploading = true;
+      _error = null;
+    });
+    var imported = 0;
+    try {
+      for (final asset in _ascaBuiltInGalleryAssets) {
+        final name = asset['name']!;
+        final path = 'legacy/${_safeFileName(name)}.jpg';
+        final existing = await supabase
+            .from('gallery_images')
+            .select('id')
+            .eq('storage_path', path)
+            .maybeSingle();
+        if (existing != null) continue;
+
+        final data = await rootBundle.load(asset['path']!);
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        await supabase.storage
+            .from('Gallery')
+            .uploadBinary(
+              path,
+              bytes,
+              fileOptions: FileOptions(
+                contentType: 'image/jpeg',
+                upsert: false,
+              ),
+            );
+        try {
+          await supabase.from('gallery_images').insert({
+            'title': name,
+            'file_name': '$name.jpg',
+            'storage_path': path,
+            'file_type': 'image/jpeg',
+            'is_published': false,
+            'created_by': supabase.auth.currentUser!.id,
+          });
+          imported++;
+        } catch (_) {
+          await supabase.storage.from('Gallery').remove([path]);
+          rethrow;
+        }
+      }
+      _reloadGalleryImages();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              imported == 0
+                  ? 'All built-in gallery images have already been imported.'
+                  : '$imported built-in gallery image(s) imported. They can now be deleted here.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Could not import built-in gallery images: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _editGalleryImage(Map<String, dynamic> image) async {
+    if (!_canManage) return;
+
+    final title = TextEditingController(text: image['title']?.toString() ?? '');
+    try {
+      final save = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Edit gallery image'),
+          content: SizedBox(
+            width: 420,
+            child: TextField(
+              controller: title,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Image title'),
+              onSubmitted: (_) => Navigator.pop(dialogContext, true),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+      if (save != true) return;
+
+      final updatedTitle = title.text.trim();
+      if (updatedTitle.isEmpty) {
+        if (mounted) setState(() => _error = 'Image title cannot be empty.');
+        return;
+      }
+
+      await supabase
+          .from('gallery_images')
+          .update({'title': updatedTitle})
+          .eq('id', image['id']);
+      _reloadGalleryImages();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gallery image title updated.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Could not edit gallery image: $e');
+    } finally {
+      title.dispose();
+    }
+  }
+
+  Future<void> _replaceGalleryImage(Map<String, dynamic> image) async {
+    if (!_canManage) return;
+
+    setState(() {
+      _uploading = true;
+      _error = null;
+    });
+
+    String? newPath;
+
+    try {
+      final selected = await _chooseBrowserFile(
+        accept:
+            'image/*,.svg,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.ico,.jpg,.jpeg,.png,.webp',
+      );
+
+      if (selected == null) return;
+
+      final mimeType = _galleryImageMimeType(selected.name, selected.mimeType);
+
+      if (mimeType == null) {
+        throw Exception('Please select a supported image file.');
+      }
+
+      final safeName = _safeFileName(selected.name);
+      newPath = 'images/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+
+      // Upload the replacement image.
+      await supabase.storage
+          .from('Gallery')
+          .uploadBinary(
+            newPath,
+            selected.bytes,
+            fileOptions: FileOptions(
+              contentType: mimeType,
+              upsert: false,
+              headers: {'Content-Disposition': 'inline; filename="$safeName"'},
+            ),
+          );
+
+      // Update the database record.
+      try {
+        await supabase
+            .from('gallery_images')
+            .update({
+              'file_name': selected.name,
+              'storage_path': newPath,
+              'file_type': mimeType,
+            })
+            .eq('id', image['id']);
+      } catch (updateError) {
+        // Only Admins have permission to delete Storage objects.
+        if (_canDelete) {
+          try {
+            await supabase.storage.from('Gallery').remove([newPath]);
+          } catch (cleanupError) {
+            throw Exception(
+              'Gallery record update failed: $updateError. '
+              'The newly uploaded image could not be removed: '
+              '$cleanupError',
+            );
+          }
+        } else {
+          throw Exception(
+            'Gallery record update failed: $updateError. '
+            'The newly uploaded file remains in Storage. '
+            'Please ask an administrator to clean it up.',
+          );
+        }
+
+        rethrow;
+      }
+
+      _reloadGalleryImages();
+
+      // Remove the previous image only when the current user is an Admin.
+      final oldPath = image['storage_path']?.toString();
+      String? cleanupNotice;
+
+      if (oldPath != null && oldPath.isNotEmpty) {
+        if (_canDelete) {
+          try {
+            await supabase.storage.from('Gallery').remove([oldPath]);
+          } catch (cleanupError) {
+            cleanupNotice =
+                'The image was replaced, but the previous file '
+                'could not be removed: $cleanupError';
+          }
+        } else {
+          cleanupNotice =
+              'The image was replaced successfully. The previous file '
+              'remains in Storage for administrator cleanup.';
+        }
+      }
+
+      if (mounted) {
+        if (cleanupNotice != null) {
+          setState(() => _error = cleanupNotice);
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              cleanupNotice == null
+                  ? 'Gallery image replaced successfully.'
+                  : 'Gallery image replaced. Administrator cleanup is required.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Gallery image replacement failed: $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _uploading = false);
+      }
+    }
+  }
+
+  Future<void> _deleteGalleryImage(Map<String, dynamic> image) async {
+    if (!_canDelete) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete gallery image?'),
+        content: Text(
+          'This permanently deletes "${image['title']}" and its image file.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final path = image['storage_path'].toString();
+      await supabase.storage.from('Gallery').remove([path]);
+      await supabase.from('gallery_images').delete().eq('id', image['id']);
+      _reloadGalleryImages();
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Gallery image deleted.')));
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Gallery deletion failed: $e');
+    }
+  }
+
+  Future<void> _removeAdminAccess(Map<String, dynamic> account) async {
+    if (!_canDelete) return;
+
+    final userId = account['user_id']?.toString();
+    if (userId == null || userId.isEmpty) {
+      setState(
+        () => _error = 'Cannot remove access: the account has no user ID.',
+      );
+      return;
+    }
+    if (userId == supabase.auth.currentUser?.id) {
+      setState(() => _error = 'You cannot remove your own dashboard access.');
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove dashboard access?'),
+        content: Text(
+          'This removes the ${account['role']} role for account $userId. '
+          'It does not delete the person\'s Supabase login.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remove access'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await supabase.rpc(
+        'remove_asca_dashboard_access',
+        params: {'target_user_id': userId},
+      );
+      _reloadAdminAccounts();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Dashboard access was removed.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Could not remove dashboard access: $e');
+      }
+    }
+  }
+
+  Future<void> _signOut() async {
+    await supabase.auth.signOut();
+    if (mounted) {
+      setState(() {
+        _role = null;
+        _error = null;
+        _documentsFuture = Future.value(<Map<String, dynamic>>[]);
+        _galleryImagesFuture = Future.value(<Map<String, dynamic>>[]);
+        _adminAccountsFuture = Future.value(<Map<String, dynamic>>[]);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_signedIn || !_canManage) {
+      return Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.admin_panel_settings,
+                      color: Color(0xFF2E7D32),
+                      size: 54,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'ASCA Administration',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email address',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _passwordController,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: Icon(Icons.lock_outline),
+                      ),
+                      onSubmitted: (_) => _signIn(),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(_error!, style: const TextStyle(color: Colors.red)),
+                    ],
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _loading ? null : _signIn,
+                        child: _loading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Sign in'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _documentsFuture,
+        builder: (context, snapshot) {
+          final documents = snapshot.data ?? [];
+          return ListView(
+            padding: const EdgeInsets.all(28),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Content Management',
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
+                  ),
+                  Chip(label: Text(_role!.toUpperCase())),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: _reloadDocuments,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Refresh'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: _signOut,
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Log out'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Upload a document',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Document title',
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _descriptionController,
+                        minLines: 2,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        value: _selectedBucket,
+                        decoration: const InputDecoration(
+                          labelText: 'Storage destination',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'Documents',
+                            child: Text('Documents — public files'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Private-Documents',
+                            child: Text('Private-Documents — restricted files'),
+                          ),
+                        ],
+                        onChanged: _uploading
+                            ? null
+                            : (value) {
+                                if (value != null) {
+                                  setState(() => _selectedBucket = value);
+                                }
+                              },
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Choose Private-Documents for confidential files. This form uploads only to the Documents or Private-Documents buckets. Upload gallery pictures in the separate Gallery Management section below.',
+                        style: TextStyle(color: Colors.black54, fontSize: 13),
+                      ),
+                      const SizedBox(height: 14),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.icon(
+                          onPressed: _uploading ? null : _uploadDocument,
+                          icon: const Icon(Icons.upload_file),
+                          label: Text(
+                            _uploading
+                                ? 'Uploading...'
+                                : 'Choose file and upload',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'New document uploads are saved as unpublished drafts. Use Private-Documents for files that must remain private.',
+                        style: TextStyle(color: Colors.black54, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(_error!, style: const TextStyle(color: Colors.red)),
+              ],
+              const SizedBox(height: 24),
+              Text(
+                'Stored documents',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (snapshot.hasError)
+                Text('Could not load documents: ${snapshot.error}')
+              else if (documents.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('No documents have been uploaded yet.'),
+                )
+              else
+                ...documents.asMap().entries.map((entry) {
+                  final document = entry.value;
+                  final documentIndex = entry.key;
+                  final isPublished = document['is_published'] == true;
+                  final bucket =
+                      document['bucket_name']?.toString() ?? 'Documents';
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(
+                        bucket == 'Private-Documents'
+                            ? Icons.lock_outline
+                            : Icons.description_outlined,
+                        color: const Color(0xFF2E7D32),
+                      ),
+                      title: Text(document['title']?.toString() ?? 'Untitled'),
+                      subtitle: Text(
+                        '${document['file_name'] ?? ''} • $bucket • ${isPublished ? 'Published' : 'Draft'}',
+                      ),
+                      trailing: Wrap(
+                        spacing: 0,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          IconButton(
+                            tooltip: 'Move up',
+                            onPressed: _canManage && documentIndex > 0
+                                ? () => _moveDocument(document, -1, documents)
+                                : null,
+                            icon: const Icon(Icons.arrow_upward, size: 18),
+                          ),
+                          IconButton(
+                            tooltip: 'Move down',
+                            onPressed:
+                                _canManage &&
+                                    documentIndex < documents.length - 1
+                                ? () => _moveDocument(document, 1, documents)
+                                : null,
+                            icon: const Icon(Icons.arrow_downward, size: 18),
+                          ),
+                          Tooltip(
+                            message: isPublished ? 'Published' : 'Unpublished',
+                            child: Switch(
+                              value: isPublished,
+                              onChanged: _canManage
+                                  ? (value) => _togglePublished(document, value)
+                                  : null,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Edit details',
+                            onPressed: _canManage
+                                ? () => _editDocument(document)
+                                : null,
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
+                          IconButton(
+                            tooltip: 'Replace file',
+                            onPressed: _uploading
+                                ? null
+                                : () => _replaceDocumentFile(document),
+                            icon: const Icon(Icons.drive_file_rename_outline),
+                          ),
+                          IconButton(
+                            tooltip: 'Open file',
+                            onPressed: () => _openManagedDocument(document),
+                            icon: const Icon(Icons.open_in_new),
+                          ),
+                          if (_canDelete)
+                            TextButton.icon(
+                              onPressed: _uploading
+                                  ? null
+                                  : () => _deleteDocument(document),
+                              icon: const Icon(Icons.delete_outline, size: 20),
+                              label: const Text('Delete'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.red,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              if (_canManage) ...[
+                const SizedBox(height: 28),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Gallery Management',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Upload image files directly to the Gallery bucket. '
+                          'Supported formats depend on the browser and image '
+                          'decoder; common formats include JPG, PNG, GIF, WebP, '
+                          'BMP, and SVG files where browser support is available.',
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _galleryTitleController,
+                          decoration: const InputDecoration(
+                            labelText: 'Image title (optional)',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: _uploading
+                                  ? null
+                                  : _uploadGalleryImage,
+                              icon: const Icon(
+                                Icons.add_photo_alternate_outlined,
+                              ),
+                              label: Text(
+                                _uploading
+                                    ? 'Uploading...'
+                                    : 'Upload gallery image',
+                              ),
+                            ),
+                            if (_canDelete)
+                              OutlinedButton.icon(
+                                onPressed: _uploading
+                                    ? null
+                                    : _importBuiltInGalleryImages,
+                                icon: const Icon(Icons.cloud_upload_outlined),
+                                label: const Text(
+                                  'Import existing website photos',
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Uploaded gallery images',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Refresh gallery images',
+                              onPressed: _reloadGalleryImages,
+                              icon: const Icon(Icons.refresh),
+                            ),
+                          ],
+                        ),
+                        FutureBuilder<List<Map<String, dynamic>>>(
+                          future: _galleryImagesFuture,
+                          builder: (context, gallerySnapshot) {
+                            if (gallerySnapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+                            if (gallerySnapshot.hasError) {
+                              return Text(
+                                'Could not load gallery images: '
+                                '${gallerySnapshot.error}',
+                              );
+                            }
+                            final galleryImages = gallerySnapshot.data ?? [];
+                            if (galleryImages.isEmpty) {
+                              return const Text('No uploaded gallery images.');
+                            }
+                            return Column(
+                              children: galleryImages.map((image) {
+                                return ListTile(
+                                  leading: const Icon(
+                                    Icons.image_outlined,
+                                    color: Color(0xFF2E7D32),
+                                  ),
+                                  title: Text(image['title']?.toString() ?? ''),
+                                  subtitle: Text(
+                                    '${image['file_name'] ?? ''} • '
+                                    '${image['file_type'] ?? 'image'}',
+                                  ),
+                                  trailing: Wrap(
+                                    spacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Tooltip(
+                                        message: image['is_published'] == true
+                                            ? 'Published'
+                                            : 'Unpublished',
+                                        child: Switch(
+                                          value: image['is_published'] == true,
+                                          onChanged: _canManage
+                                              ? (value) =>
+                                                    _toggleGalleryPublished(
+                                                      image,
+                                                      value,
+                                                    )
+                                              : null,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Edit image title',
+                                        onPressed: _uploading
+                                            ? null
+                                            : () => _editGalleryImage(image),
+                                        icon: const Icon(Icons.edit_outlined),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Replace image',
+                                        onPressed: _uploading
+                                            ? null
+                                            : () => _replaceGalleryImage(image),
+                                        icon: const Icon(
+                                          Icons.drive_file_rename_outline,
+                                        ),
+                                      ),
+                                      if (_canDelete)
+                                        TextButton.icon(
+                                          onPressed: _uploading
+                                              ? null
+                                              : () =>
+                                                    _deleteGalleryImage(image),
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 20,
+                                          ),
+                                          label: const Text('Delete'),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: Colors.red,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              if (_canManage) ...[
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Admin accounts',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh accounts',
+                      onPressed: _reloadAdminAccounts,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _adminAccountsFuture,
+                  builder: (context, accountsSnapshot) {
+                    if (accountsSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (accountsSnapshot.hasError) {
+                      return Text(
+                        'Could not load admin accounts: '
+                        '${accountsSnapshot.error}',
+                      );
+                    }
+
+                    final accounts = accountsSnapshot.data ?? [];
+                    if (accounts.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('No admin accounts were found.'),
+                      );
+                    }
+
+                    return Column(
+                      children: accounts.map((account) {
+                        final userId = account['user_id']?.toString() ?? '';
+                        final isCurrentUser =
+                            userId == supabase.auth.currentUser?.id;
+                        return Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.person_outline),
+                            title: Text(userId),
+                            subtitle: Text(
+                              account['role']?.toString().toUpperCase() ?? '',
+                            ),
+                            trailing: TextButton.icon(
+                              onPressed: isCurrentUser
+                                  ? null
+                                  : () => _removeAdminAccess(account),
+                              icon: const Icon(Icons.delete_outline, size: 20),
+                              label: const Text('Remove access'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.red,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class GalleryPage extends StatefulWidget {
   const GalleryPage({super.key});
+
+  @override
+  State<GalleryPage> createState() => _GalleryPageState();
+}
+
+class _GalleryPageState extends State<GalleryPage> {
+  late Future<List<Map<String, dynamic>>> _galleryFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _galleryFuture = _loadGalleryImages();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadGalleryImages() async {
+    final rows = await supabase
+        .from('gallery_images')
+        .select('title, file_name, storage_path, file_type')
+        .eq('is_published', true)
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
 
   void _openImageViewer(
     BuildContext context,
     String imagePath,
-    String imageName,
-  ) {
+    String imageName, {
+    bool isNetworkImage = false,
+  }) {
     showDialog(
       context: context,
       builder: (_) {
@@ -2349,25 +3970,38 @@ class GalleryPage extends StatelessWidget {
                         maxScale: 4,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            imagePath,
-                            fit: BoxFit.contain,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (context, error, stackTrace) {
-                              return SizedBox(
-                                width: double.infinity,
-                                height: double.infinity,
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.broken_image_outlined,
-                                    color: Colors.white70,
-                                    size: 48,
-                                  ),
+                          child: isNetworkImage
+                              ? Image.network(
+                                  imagePath,
+                                  fit: BoxFit.contain,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(
+                                        Icons.broken_image_outlined,
+                                        color: Colors.white70,
+                                        size: 48,
+                                      ),
+                                )
+                              : Image.asset(
+                                  imagePath,
+                                  fit: BoxFit.contain,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return SizedBox(
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.broken_image_outlined,
+                                          color: Colors.white70,
+                                          size: 48,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
-                              );
-                            },
-                          ),
                         ),
                       ),
                     ),
@@ -2395,33 +4029,7 @@ class GalleryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, String>> images = [
-      {'path': 'assets/Home_page.jpg', 'name': 'Home_page'},
-      {
-        'path': 'assets/The Chair and his Vice.jpg',
-        'name': 'The Chair and his Vice.jpg',
-      },
-      {'path': 'assets/Ardaita.jpg', 'name': 'Ardaita'},
-      {'path': 'assets/New_Logo.jpg', 'name': 'New logo'},
-      {'path': 'assets/Finance Team.jpg', 'name': 'Finance Team'},
-      {'path': 'assets/Legal Team.jpg', 'name': 'Legal Team'},
-      {'path': 'assets/Operational Team.jpg', 'name': 'Operational Team'},
-      {
-        'path': 'assets/Public relations team.jpg',
-        'name': 'Public relations team',
-      },
-      {'path': 'assets/Team Adama.jpg', 'name': 'Team Adama'},
-      {
-        'path': 'assets/Team Addis Ababa (2).jpg',
-        'name': 'Team Addis Ababa (2)',
-      },
-      {'path': 'assets/Team Addis Ababa.jpg', 'name': 'Team Addis Ababa'},
-      {'path': 'assets/Team Adraita.jpg', 'name': 'Team Adraita'},
-      {'path': 'assets/Team Ardaita (2).jpg', 'name': 'Team Ardaita (2)'},
-      {'path': 'assets/Team Ardaita.jpg', 'name': 'Team Ardaita'},
-      {'path': 'assets/Team Assela.jpg', 'name': 'Team Assela'},
-      {'path': 'assets/Team Hawasa.jpg', 'name': 'Team Hawasa'},
-    ];
+    const List<Map<String, String>> images = [];
 
     return Padding(
       padding: const EdgeInsets.all(40.0),
@@ -2434,71 +4042,131 @@ class GalleryPage extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           Expanded(
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 400,
-                crossAxisSpacing: 24,
-                mainAxisSpacing: 24,
-                childAspectRatio: 1.5,
-              ),
-              itemCount: images.length,
-              itemBuilder: (context, index) {
-                final imagePath = images[index]['path']!;
-                final imageName = images[index]['name']!;
-
-                return InkWell(
-                  onTap: () => _openImageViewer(context, imagePath, imageName),
-                  borderRadius: BorderRadius.circular(16),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      color: Colors.green.shade50,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            imagePath,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Center(
-                                child: Icon(
-                                  Icons.broken_image_outlined,
-                                  size: 40,
-                                  color: Colors.green.shade200,
-                                ),
-                              );
-                            },
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                  colors: [
-                                    Colors.black.withOpacity(0.6),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
-                              padding: const EdgeInsets.all(16),
-                              child: Text(
-                                imageName,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+            child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _galleryFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      'Gallery images could not be loaded: ${snapshot.error}',
                     ),
+                  );
+                }
+                final uploadedImages = snapshot.data ?? [];
+                if (uploadedImages.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'No gallery pictures have been uploaded yet. '
+                      'An administrator can add pictures from the Admin page.',
+                    ),
+                  );
+                }
+                final totalCount = images.length + uploadedImages.length;
+                return GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 400,
+                    crossAxisSpacing: 24,
+                    mainAxisSpacing: 24,
+                    childAspectRatio: 1.5,
                   ),
+                  itemCount: totalCount,
+                  itemBuilder: (context, index) {
+                    final isUploaded = index >= images.length;
+                    final uploaded = isUploaded
+                        ? uploadedImages[index - images.length]
+                        : null;
+                    final imagePath = isUploaded
+                        ? supabase.storage
+                              .from('Gallery')
+                              .getPublicUrl(
+                                uploaded!['storage_path'].toString(),
+                              )
+                        : images[index]['path']!;
+                    final imageName = isUploaded
+                        ? (uploaded!['title']?.toString().isNotEmpty == true
+                              ? uploaded['title'].toString()
+                              : uploaded['file_name'].toString())
+                        : images[index]['name']!;
+
+                    return InkWell(
+                      onTap: () => _openImageViewer(
+                        context,
+                        imagePath,
+                        imageName,
+                        isNetworkImage: isUploaded,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          color: Colors.green.shade50,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              isUploaded
+                                  ? Image.network(
+                                      imagePath,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                            return Center(
+                                              child: Icon(
+                                                Icons.broken_image_outlined,
+                                                size: 40,
+                                                color: Colors.green.shade200,
+                                              ),
+                                            );
+                                          },
+                                    )
+                                  : Image.asset(
+                                      imagePath,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                            return Center(
+                                              child: Icon(
+                                                Icons.broken_image_outlined,
+                                                size: 40,
+                                                color: Colors.green.shade200,
+                                              ),
+                                            );
+                                          },
+                                    ),
+                              Positioned(
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.bottomCenter,
+                                      end: Alignment.topCenter,
+                                      colors: [
+                                        Colors.black.withOpacity(0.6),
+                                        Colors.transparent,
+                                      ],
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(16),
+                                  child: Text(
+                                    imageName,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),

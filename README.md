@@ -75,6 +75,14 @@ flutter build web --base-href /Ardaita-Unity-and-Development-Association/
 
 The compiled output will be in the `build/web/` directory. Deploy the contents of that directory to any static web hosting service (e.g., Firebase Hosting, GitHub Pages, Netlify, or any web server).
 
+### Build the Admin Site Separately
+
+```bash
+flutter build web --release --target lib/admin_main.dart --output build/admin_web --base-href /admin/
+```
+
+The GitHub Pages workflow builds both applications and places the Admin application inside `build/web/admin/`. After deployment, access the public website at `https://ardaita-asca.org/` and the Admin application at `https://ardaita-asca.org/admin/`.
+
 ### Build for Other Platforms
 
 ```bash

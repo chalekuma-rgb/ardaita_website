@@ -35,6 +35,14 @@ jobs:
       - name: Build Flutter web application
         run: flutter build web --release --base-href /
 
+      - name: Build separate admin application
+        run: flutter build web --release --target lib/admin_main.dart --output build/admin_web --base-href /admin/
+
+      - name: Add admin application to public deployment
+        run: |
+          mkdir -p build/web/admin
+          cp -R build/admin_web/. build/web/admin/
+
       - name: Configure custom domain
         run: |
           echo "ardaita-asca.org" > build/web/CNAME
