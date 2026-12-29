@@ -340,7 +340,6 @@ class _MainLayoutState extends State<MainLayout> {
     VolunteerWrapper(initialSubTab: _volunteerSubTab),
     const ContactUsPage(),
     const DonatePage(),
-    const AdminPage(),
   ];
 
   List<Widget> _buildDesktopActions() => [
@@ -350,7 +349,6 @@ class _MainLayoutState extends State<MainLayout> {
     _buildVolunteerMenu(),
     _buildTopMenuItem(4, 'Contact Us'),
     _buildTopMenuItem(5, 'Donate'),
-    _buildTopMenuItem(6, 'Admin'),
     const SizedBox(width: 20),
   ];
 
@@ -424,7 +422,6 @@ class _MainLayoutState extends State<MainLayout> {
                     _buildDrawerItem('Volunteer', 3, subTab: 0),
                     _buildDrawerItem('Contact Us', 4),
                     _buildDrawerItem('Donate', 5),
-                    _buildDrawerItem('Admin', 6),
                   ],
                 ),
               ),
