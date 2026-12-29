@@ -1,0 +1,53 @@
+﻿name: Deploy ASCA to Cloudflare Workers
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.2'
+          channel: stable
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build public website
+        run: flutter build web --release --base-href /
+
+      - name: Build Admin application
+        run: flutter build web --release --target lib/admin_main.dart --output build/admin_web --base-href /admin/
+
+      - name: Assemble deployment directory
+        run: |
+          mkdir -p build/web/admin
+          cp -R build/admin_web/. build/web/admin/
+
+      - name: Verify deployment files
+        run: |
+          test -f build/web/index.html
+          test -f build/web/main.dart.js
+          test -f build/web/admin/index.html
+          test -f build/web/admin/main.dart.js
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
