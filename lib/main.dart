@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:html' as html;
 import 'dart:typed_data';
@@ -402,8 +402,8 @@ class _MainLayoutState extends State<MainLayout> {
         actions: isCompact
             ? [
                 IconButton(
-                  icon: const Icon(Icons.menu_rounded),
-                  onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+                  icon: const Icon(Icons.menu_rounded, color: Colors.white),
+                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   tooltip: 'Open navigation menu',
                 ),
                 const SizedBox(width: 8),
@@ -417,9 +417,33 @@ class _MainLayoutState extends State<MainLayout> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   children: [
                     _buildDrawerItem('Home', 0),
-                    _buildDrawerItem('About Us', 1, subTab: 0),
-                    _buildDrawerItem('Resources', 2, subTab: 0),
-                    _buildDrawerItem('Volunteer', 3, subTab: 0),
+                    ExpansionTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: const Text('About Us'),
+                      initiallyExpanded: _selectedIndex == 1,
+                      children: [
+                        _buildDrawerSubItem('Who We Are', 1, 0),
+                        _buildDrawerSubItem('What We Do', 1, 1),
+                        _buildDrawerSubItem('Initiatives', 1, 2),
+                      ],
+                    ),
+                    ExpansionTile(
+                      leading: const Icon(Icons.folder_open_outlined),
+                      title: const Text('Resources'),
+                      initiallyExpanded: _selectedIndex == 2,
+                      children: [
+                        _buildDrawerSubItem('Documents', 2, 0),
+                        _buildDrawerSubItem('Gallery', 2, 1),
+                      ],
+                    ),
+                    ExpansionTile(
+                      leading: const Icon(Icons.volunteer_activism_outlined),
+                      title: const Text('Volunteer'),
+                      initiallyExpanded: _selectedIndex == 3,
+                      children: [
+                        _buildDrawerSubItem('Become a Volunteer', 3, 0),
+                      ],
+                    ),
                     _buildDrawerItem('Contact Us', 4),
                     _buildDrawerItem('Donate', 5),
                   ],
@@ -437,7 +461,7 @@ class _MainLayoutState extends State<MainLayout> {
     );
   }
 
-  Widget _buildDrawerItem(String label, int index, {int? subTab}) {
+  Widget _buildDrawerItem(String label, int index) {
     final isSelected = _selectedIndex == index;
     return ListTile(
       title: Text(
@@ -451,9 +475,39 @@ class _MainLayoutState extends State<MainLayout> {
       onTap: () {
         setState(() {
           _selectedIndex = index;
-          if (index == 1) _aboutUsSubTab = subTab ?? 0;
-          if (index == 2) _resourcesSubTab = subTab ?? 0;
-          if (index == 3) _volunteerSubTab = subTab ?? 0;
+        });
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  Widget _buildDrawerSubItem(String label, int index, int subTab) {
+    final currentSubTab = index == 1
+        ? _aboutUsSubTab
+        : index == 2
+            ? _resourcesSubTab
+            : _volunteerSubTab;
+
+    final isSelected =
+        _selectedIndex == index && currentSubTab == subTab;
+
+    return ListTile(
+      contentPadding: const EdgeInsets.only(left: 72, right: 16),
+      dense: true,
+      title: Text(
+        label,
+        style: TextStyle(
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+        ),
+      ),
+      selected: isSelected,
+      onTap: () {
+        setState(() {
+          _selectedIndex = index;
+          if (index == 1) _aboutUsSubTab = subTab;
+          if (index == 2) _resourcesSubTab = subTab;
+          if (index == 3) _volunteerSubTab = subTab;
         });
         Navigator.of(context).pop();
       },
@@ -2190,11 +2244,37 @@ class ResourcesPage extends StatelessWidget {
     try {
       final bucket = (document['bucket_name'] ?? 'Documents').toString();
       final path = document['storage_path'].toString();
+      final fileName = (document['file_name'] ?? path).toString();
+      final extension = fileName.split('.').last.toLowerCase();
+
+      const officeExtensions = {
+        'doc',
+        'docx',
+        'xls',
+        'xlsx',
+        'ppt',
+        'pptx',
+      };
+
+      final isOfficeDocument = officeExtensions.contains(extension);
+
       final url = bucket == 'Documents'
           ? supabase.storage.from(bucket).getPublicUrl(path)
-          : await supabase.storage.from(bucket).createSignedUrl(path, 600);
+          : await supabase.storage
+              .from(bucket)
+              .createSignedUrl(path, isOfficeDocument ? 3600 : 600);
 
-      html.window.open(url, '_blank');
+      if (isOfficeDocument) {
+        final viewerUrl = Uri.https(
+          'view.officeapps.live.com',
+          '/op/view.aspx',
+          {'src': url},
+        ).toString();
+
+        html.window.open(viewerUrl, '_blank');
+      } else {
+        html.window.open(url, '_blank');
+      }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(
