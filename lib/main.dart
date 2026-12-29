@@ -4201,6 +4201,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
 
   Future<void> _submit() async {
     final formState = _formKey.currentState;
+
     if (formState == null || !formState.validate()) {
       return;
     }
@@ -4211,11 +4212,33 @@ class _ContactUsPageState extends State<ContactUsPage> {
     });
 
     try {
+      // 1. Save the contact message in Supabase.
       await supabase.from('contact_messages').insert({
         'full_name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
         'message': _messageController.text.trim(),
       });
+
+      // 2. Send an email notification through the existing Edge Function.
+      bool emailNotificationSent = false;
+
+      try {
+        await supabase.functions.invoke(
+          'send-form-email',
+          body: {
+            'formType': 'contact',
+            'fullName': _nameController.text.trim(),
+            'email': _emailController.text.trim(),
+            'message': _messageController.text.trim(),
+          },
+        );
+
+        emailNotificationSent = true;
+      } catch (emailError) {
+        debugPrint(
+          'Contact message saved, but email notification failed: $emailError',
+        );
+      }
 
       if (!mounted) {
         return;
@@ -4223,10 +4246,14 @@ class _ContactUsPageState extends State<ContactUsPage> {
 
       setState(() {
         _isSubmitting = false;
-        _submissionSucceeded = true;
-        _feedbackMessage = 'Your message has been sent successfully.';
+        _submissionSucceeded = emailNotificationSent;
+
+        _feedbackMessage = emailNotificationSent
+            ? 'Your message has been received successfully. Thank you.'
+            : 'Your message was saved, but email notification could not be sent. Please try again later.';
       });
 
+      // 3. Clear the form after the message has been saved.
       _formKey.currentState?.reset();
       _nameController.clear();
       _emailController.clear();
@@ -4242,6 +4269,56 @@ class _ContactUsPageState extends State<ContactUsPage> {
         _feedbackMessage = _formatError(error);
       });
     }
+  }
+
+  Widget _buildFeedbackBanner(String message, {required bool success}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: success ? Colors.green.shade50 : Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: success ? Colors.green.shade200 : Colors.orange.shade200,
+        ),
+      ),
+      child: Text(
+        message,
+        style: TextStyle(
+          color: success ? Colors.green.shade900 : Colors.orange.shade900,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  String _formatError(Object error) {
+    final message = error.toString();
+    return message.startsWith('Bad state: ')
+        ? message.substring('Bad state: '.length)
+        : message;
+  }
+
+  Widget _buildContactMethod(IconData icon, String title, String detail) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.green, size: 28),
+        const SizedBox(width: 16),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            Text(
+              detail,
+              style: const TextStyle(fontSize: 16, color: Colors.black87),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   @override
@@ -4377,56 +4454,6 @@ class _ContactUsPageState extends State<ContactUsPage> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildFeedbackBanner(String message, {required bool success}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: success ? Colors.green.shade50 : Colors.orange.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: success ? Colors.green.shade200 : Colors.orange.shade200,
-        ),
-      ),
-      child: Text(
-        message,
-        style: TextStyle(
-          color: success ? Colors.green.shade900 : Colors.orange.shade900,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  String _formatError(Object error) {
-    final message = error.toString();
-    return message.startsWith('Bad state: ')
-        ? message.substring('Bad state: '.length)
-        : message;
-  }
-
-  Widget _buildContactMethod(IconData icon, String title, String detail) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.green, size: 28),
-        const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            Text(
-              detail,
-              style: const TextStyle(fontSize: 16, color: Colors.black87),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }
@@ -4573,6 +4600,7 @@ class _BecomeVolunteerPageState extends State<BecomeVolunteerPage> {
 
   Future<void> _submit() async {
     final formState = _formKey.currentState;
+
     if (formState == null || !formState.validate()) {
       return;
     }
@@ -4591,6 +4619,7 @@ class _BecomeVolunteerPageState extends State<BecomeVolunteerPage> {
     });
 
     try {
+      // 1. Save the volunteer application in Supabase.
       await supabase.from('volunteer_applications').insert({
         'full_name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
@@ -4598,22 +4627,50 @@ class _BecomeVolunteerPageState extends State<BecomeVolunteerPage> {
         'motivation': _motivationController.text.trim(),
       });
 
+      // 2. Send an email notification through the Edge Function.
+      bool emailNotificationSent = false;
+
+      try {
+        await supabase.functions.invoke(
+          'send-form-email',
+          body: {
+            'formType': 'volunteer',
+            'fullName': _nameController.text.trim(),
+            'email': _emailController.text.trim(),
+            'initiative': selectedInitiative!.trim(),
+            'motivation': _motivationController.text.trim(),
+          },
+        );
+
+        emailNotificationSent = true;
+      } catch (emailError) {
+        debugPrint(
+          'Volunteer application saved, but email notification failed: $emailError',
+        );
+      }
+
       if (!mounted) {
         return;
       }
 
       setState(() {
         _isSubmitting = false;
-        _submissionSucceeded = true;
-        _feedbackMessage =
-            'Your volunteer application has been submitted successfully.';
-        selectedInitiative = null;
+        _submissionSucceeded = emailNotificationSent;
+
+        _feedbackMessage = emailNotificationSent
+            ? 'Your volunteer application has been received successfully. Thank you.'
+            : 'Your application was saved, but email notification could not be sent. Please try again later.';
       });
 
+      // 3. Clear the form after saving.
       _formKey.currentState?.reset();
       _nameController.clear();
       _emailController.clear();
       _motivationController.clear();
+
+      setState(() {
+        selectedInitiative = null;
+      });
     } catch (error) {
       if (!mounted) {
         return;
