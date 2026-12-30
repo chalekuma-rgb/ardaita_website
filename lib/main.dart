@@ -485,11 +485,10 @@ class _MainLayoutState extends State<MainLayout> {
     final currentSubTab = index == 1
         ? _aboutUsSubTab
         : index == 2
-            ? _resourcesSubTab
-            : _volunteerSubTab;
+        ? _resourcesSubTab
+        : _volunteerSubTab;
 
-    final isSelected =
-        _selectedIndex == index && currentSubTab == subTab;
+    final isSelected = _selectedIndex == index && currentSubTab == subTab;
 
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 72, right: 16),
@@ -808,140 +807,8 @@ class HomePage extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          // Hero Section
-          Stack(
-            children: [
-              SizedBox(
-                height: 520,
-                width: double.infinity,
-                child: Image.asset(
-                  'assets/Home_page.jpg',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                ),
-              ),
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.black.withOpacity(0.72),
-                        Colors.black.withOpacity(0.24),
-                        Colors.transparent,
-                      ],
-                      stops: [0.0, 0.45, 1.0],
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 40),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(height: 32),
-                        const Text(
-                          'Empowering Ardaita Together',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 54,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1.1,
-                            height: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        const Text(
-                          'Unity, Development, and Sustainable Growth for our Community',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 23,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.05,
-                          ),
-                        ),
-                        const SizedBox(height: 36),
-                        Wrap(
-                          spacing: 20,
-                          runSpacing: 20,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () => onNavigate(
-                                1,
-                                2,
-                              ), // Initiatives under About Us
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: const BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                  vertical: 20,
-                                ),
-                                textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              child: const Text('Explore Initiatives'),
-                            ),
-                            OutlinedButton(
-                              onPressed: () =>
-                                  onNavigate(3, 0), // Become a Volunteer
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: const BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                  vertical: 20,
-                                ),
-                                textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              child: const Text('Become a Volunteer'),
-                            ),
-                            OutlinedButton(
-                              onPressed: () => onNavigate(5), // Donate
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: const BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                  vertical: 20,
-                                ),
-                                textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              child: const Text('Support Ardaita'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          // Dynamic Home Hero Slideshow
+          _HomeWebsiteVisuals(onNavigate: onNavigate),
 
           // Features/Stats Summary
           Padding(
@@ -1119,6 +986,341 @@ class HomePage extends StatelessWidget {
         ),
         Text(label, style: const TextStyle(fontSize: 16, color: Colors.grey)),
       ],
+    );
+  }
+}
+
+class _HomeWebsiteVisuals extends StatefulWidget {
+  final Function(int, [int?]) onNavigate;
+
+  const _HomeWebsiteVisuals({required this.onNavigate});
+
+  @override
+  State<_HomeWebsiteVisuals> createState() => _HomeWebsiteVisualsState();
+}
+
+class _HomeWebsiteVisualsState extends State<_HomeWebsiteVisuals> {
+  final PageController _pageController = PageController();
+
+  Map<String, dynamic>? _section;
+  List<Map<String, dynamic>> _images = [];
+
+  Timer? _slideshowTimer;
+  int _currentIndex = 0;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVisuals();
+  }
+
+  Future<void> _loadVisuals() async {
+    try {
+      final section = await supabase
+          .from('website_visual_sections')
+          .select()
+          .eq('section_key', 'home-featured')
+          .eq('page_key', 'home')
+          .eq('is_active', true)
+          .eq('is_published', true)
+          .maybeSingle();
+
+      if (section == null) {
+        if (mounted) {
+          setState(() {
+            _section = null;
+            _images = [];
+            _loading = false;
+          });
+        }
+        return;
+      }
+
+      final assignments = await supabase
+          .from('website_visual_images')
+          .select('gallery_image_id, sort_order, caption, target_url')
+          .eq('section_id', section['id'])
+          .eq('is_active', true)
+          .order('sort_order', ascending: true);
+
+      final assignmentList = List<Map<String, dynamic>>.from(assignments);
+
+      final imageIds = assignmentList
+          .map((item) => item['gallery_image_id'].toString())
+          .toSet()
+          .toList();
+
+      if (imageIds.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _section = section;
+            _images = [];
+            _loading = false;
+          });
+        }
+        return;
+      }
+
+      final galleryRows = await supabase
+          .from('gallery_images')
+          .select('id, title, storage_path, is_published')
+          .inFilter('id', imageIds)
+          .eq('is_published', true);
+
+      final galleryImages = List<Map<String, dynamic>>.from(galleryRows);
+
+      final galleryById = {
+        for (final image in galleryImages) image['id'].toString(): image,
+      };
+
+      final displayImages = <Map<String, dynamic>>[];
+
+      for (final assignment in assignmentList) {
+        final galleryImage =
+            galleryById[assignment['gallery_image_id'].toString()];
+
+        if (galleryImage != null) {
+          displayImages.add({
+            ...galleryImage,
+            'caption': assignment['caption'],
+            'target_url': assignment['target_url'],
+          });
+        }
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _section = section;
+        _images = displayImages;
+        _loading = false;
+      });
+
+      _startSlideshow();
+    } catch (e) {
+      debugPrint('Could not load Home website visuals: $e');
+
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _images = [];
+        });
+      }
+    }
+  }
+
+  void _startSlideshow() {
+    _slideshowTimer?.cancel();
+
+    if (_images.length < 2) return;
+
+    final interval = (_section?['slideshow_interval'] as num?)?.toInt() ?? 5;
+
+    _slideshowTimer = Timer.periodic(Duration(seconds: interval.clamp(2, 60)), (
+      _,
+    ) {
+      if (!mounted || !_pageController.hasClients) return;
+
+      _currentIndex = (_currentIndex + 1) % _images.length;
+
+      _pageController.animateToPage(
+        _currentIndex,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _slideshowTimer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+
+    final heroHeight = isMobile ? 560.0 : 520.0;
+    final horizontalPadding = isMobile ? 20.0 : 40.0;
+    final headlineSize = isMobile ? 34.0 : 54.0;
+    final subtitleSize = isMobile ? 16.0 : 23.0;
+
+    final hasDynamicImages =
+        !_loading && _section != null && _images.isNotEmpty;
+
+    return SizedBox(
+      height: heroHeight,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Background: dynamic slideshow or static fallback image.
+          if (hasDynamicImages)
+            PageView.builder(
+              controller: _pageController,
+              itemCount: _images.length,
+              onPageChanged: (index) {
+                _currentIndex = index;
+              },
+              itemBuilder: (context, index) {
+                final image = _images[index];
+
+                final imageUrl = supabase.storage
+                    .from('Gallery')
+                    .getPublicUrl(image['storage_path'].toString());
+
+                return Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset(
+                      'assets/Home_page.jpg',
+                      fit: BoxFit.cover,
+                    );
+                  },
+                );
+              },
+            )
+          else
+            Image.asset(
+              'assets/Home_page.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+
+          // Dark gradient to keep the text readable.
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.black.withOpacity(0.72),
+                    Colors.black.withOpacity(0.24),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.45, 1.0],
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                ),
+              ),
+            ),
+          ),
+
+          // Existing headline, description, and navigation buttons.
+          Positioned.fill(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(height: isMobile ? 16 : 32),
+
+                    Text(
+                      'Empowering Ardaita Together',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: headlineSize,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.1,
+                        height: 1.1,
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    Text(
+                      'Unity, Development, and Sustainable Growth for our Community',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: subtitleSize,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.05,
+                      ),
+                    ),
+
+                    SizedBox(height: isMobile ? 28 : 36),
+
+                    Wrap(
+                      spacing: 20,
+                      runSpacing: 16,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => widget.onNavigate(1, 2),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 20 : 32,
+                              vertical: isMobile ? 14 : 20,
+                            ),
+                            textStyle: TextStyle(
+                              fontSize: isMobile ? 14 : 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          child: const Text('Explore Initiatives'),
+                        ),
+
+                        OutlinedButton(
+                          onPressed: () => widget.onNavigate(3, 0),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 20 : 32,
+                              vertical: isMobile ? 14 : 20,
+                            ),
+                            textStyle: TextStyle(
+                              fontSize: isMobile ? 14 : 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          child: const Text('Become a Volunteer'),
+                        ),
+
+                        OutlinedButton(
+                          onPressed: () => widget.onNavigate(5),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 20 : 32,
+                              vertical: isMobile ? 14 : 20,
+                            ),
+                            textStyle: TextStyle(
+                              fontSize: isMobile ? 14 : 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          child: const Text('Support Ardaita'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -2247,22 +2449,15 @@ class ResourcesPage extends StatelessWidget {
       final fileName = (document['file_name'] ?? path).toString();
       final extension = fileName.split('.').last.toLowerCase();
 
-      const officeExtensions = {
-        'doc',
-        'docx',
-        'xls',
-        'xlsx',
-        'ppt',
-        'pptx',
-      };
+      const officeExtensions = {'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'};
 
       final isOfficeDocument = officeExtensions.contains(extension);
 
       final url = bucket == 'Documents'
           ? supabase.storage.from(bucket).getPublicUrl(path)
           : await supabase.storage
-              .from(bucket)
-              .createSignedUrl(path, isOfficeDocument ? 3600 : 600);
+                .from(bucket)
+                .createSignedUrl(path, isOfficeDocument ? 3600 : 600);
 
       if (isOfficeDocument) {
         final viewerUrl = Uri.https(
@@ -2395,6 +2590,7 @@ class _AdminPageState extends State<AdminPage> {
   String _selectedBucket = 'Documents';
   late Future<List<Map<String, dynamic>>> _documentsFuture;
   late Future<List<Map<String, dynamic>>> _galleryImagesFuture;
+  late Future<List<Map<String, dynamic>>> _visualSectionsFuture;
   late Future<List<Map<String, dynamic>>> _adminAccountsFuture;
 
   bool get _signedIn => supabase.auth.currentUser != null;
@@ -2406,6 +2602,7 @@ class _AdminPageState extends State<AdminPage> {
     super.initState();
     _documentsFuture = Future.value(<Map<String, dynamic>>[]);
     _galleryImagesFuture = Future.value(<Map<String, dynamic>>[]);
+    _visualSectionsFuture = Future.value(<Map<String, dynamic>>[]);
     _adminAccountsFuture = Future.value(<Map<String, dynamic>>[]);
     _refreshAccess();
   }
@@ -2458,6 +2655,9 @@ class _AdminPageState extends State<AdminPage> {
         _documentsFuture = _loadAllDocuments();
         _galleryImagesFuture = _canManage
             ? _loadAllGalleryImages()
+            : Future.value(<Map<String, dynamic>>[]);
+        _visualSectionsFuture = _canManage
+            ? _loadWebsiteVisualSections()
             : Future.value(<Map<String, dynamic>>[]);
         _adminAccountsFuture = _canDelete
             ? _loadAdminAccounts()
@@ -2514,6 +2714,386 @@ class _AdminPageState extends State<AdminPage> {
     setState(() {
       _galleryImagesFuture = _loadAllGalleryImages();
     });
+  }
+
+  Future<List<Map<String, dynamic>>> _loadWebsiteVisualSections() async {
+    final rows = await supabase
+        .from('website_visual_sections')
+        .select()
+        .order('sort_order', ascending: true)
+        .order('created_at', ascending: true);
+
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _reloadWebsiteVisualSections() {
+    if (!mounted || !_canManage) return;
+
+    setState(() {
+      _visualSectionsFuture = _loadWebsiteVisualSections();
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> _loadWebsiteVisualAssignments(
+    String sectionId,
+  ) async {
+    final rows = await supabase
+        .from('website_visual_images')
+        .select(
+          'id, gallery_image_id, sort_order, is_active, caption, target_url',
+        )
+        .eq('section_id', sectionId)
+        .order('sort_order', ascending: true);
+
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> _manageWebsiteVisualImages(Map<String, dynamic> section) async {
+    if (!_canManage) return;
+
+    final sectionId = section['id']?.toString();
+    if (sectionId == null || sectionId.isEmpty) return;
+
+    try {
+      final galleryImages = await _loadAllGalleryImages();
+      final publishedImages = galleryImages
+          .where((image) => image['is_published'] == true)
+          .toList();
+
+      final assignments = await _loadWebsiteVisualAssignments(sectionId);
+
+      final initiallyAssigned = assignments
+          .map((item) => item['gallery_image_id'].toString())
+          .toSet();
+
+      final selectedIds = await showDialog<Set<String>>(
+        context: context,
+        builder: (dialogContext) {
+          final currentSelection = Set<String>.from(initiallyAssigned);
+
+          return StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: Text('Manage Images: ${section['title']}'),
+              content: SizedBox(
+                width: 650,
+                height: 450,
+                child: publishedImages.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No published Gallery images are available.',
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: publishedImages.length,
+                        itemBuilder: (context, index) {
+                          final image = publishedImages[index];
+                          final imageId = image['id'].toString();
+                          final imageTitle =
+                              image['title']?.toString().isNotEmpty == true
+                              ? image['title'].toString()
+                              : image['file_name'].toString();
+
+                          final imageUrl = supabase.storage
+                              .from('Gallery')
+                              .getPublicUrl(image['storage_path'].toString());
+
+                          return CheckboxListTile(
+                            value: currentSelection.contains(imageId),
+                            onChanged: (checked) {
+                              setDialogState(() {
+                                if (checked == true) {
+                                  currentSelection.add(imageId);
+                                } else {
+                                  currentSelection.remove(imageId);
+                                }
+                              });
+                            },
+                            secondary: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: Image.network(
+                                imageUrl,
+                                width: 64,
+                                height: 48,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const SizedBox(
+                                      width: 64,
+                                      height: 48,
+                                      child: Icon(Icons.broken_image_outlined),
+                                    ),
+                              ),
+                            ),
+                            title: Text(imageTitle),
+                            subtitle: Text(
+                              image['file_name']?.toString() ?? '',
+                            ),
+                            controlAffinity: ListTileControlAffinity.leading,
+                          );
+                        },
+                      ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext, currentSelection),
+                  child: const Text('Save assignments'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+
+      if (selectedIds == null) return;
+
+      final addedIds = selectedIds.difference(initiallyAssigned);
+      final removedIds = initiallyAssigned.difference(selectedIds);
+
+      for (final imageId in removedIds) {
+        await supabase
+            .from('website_visual_images')
+            .delete()
+            .eq('section_id', sectionId)
+            .eq('gallery_image_id', imageId);
+      }
+
+      if (addedIds.isNotEmpty) {
+        final existingOrders = assignments
+            .map((item) => (item['sort_order'] as num).toInt())
+            .toList();
+
+        var nextOrder = existingOrders.isEmpty
+            ? 0
+            : existingOrders.reduce((a, b) => a > b ? a : b) + 1;
+
+        final newAssignments = addedIds.map((imageId) {
+          final assignment = {
+            'section_id': sectionId,
+            'gallery_image_id': imageId,
+            'sort_order': nextOrder,
+            'is_active': true,
+          };
+          nextOrder++;
+          return assignment;
+        }).toList();
+
+        await supabase.from('website_visual_images').insert(newAssignments);
+      }
+
+      if (mounted) {
+        _reloadWebsiteVisualSections();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Website visual image assignments saved.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not manage website visual images: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _createWebsiteVisualSection() async {
+    if (!_canManage) return;
+
+    final user = supabase.auth.currentUser;
+    if (user == null) return;
+
+    final formKey = GlobalKey<FormState>();
+    final sectionKeyController = TextEditingController();
+    final titleController = TextEditingController();
+    final pageController = TextEditingController(text: 'home');
+    final headingController = TextEditingController();
+    final descriptionController = TextEditingController();
+    final intervalController = TextEditingController(text: '5');
+
+    String selectedLayout = 'slideshow';
+
+    try {
+      final save = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Create visual section'),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Section title',
+                        ),
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? 'Enter a section title.'
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: sectionKeyController,
+                        decoration: const InputDecoration(
+                          labelText: 'Unique section key',
+                          hintText: 'e.g. homepage-featured',
+                          helperText:
+                              'Use lowercase letters, numbers and hyphens.',
+                        ),
+                        validator: (value) {
+                          final key = value?.trim() ?? '';
+                          if (key.isEmpty) return 'Enter a section key.';
+                          if (!RegExp(r'^[a-z0-9-]+$').hasMatch(key)) {
+                            return 'Use only lowercase letters, numbers and hyphens.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: pageController,
+                        decoration: const InputDecoration(
+                          labelText: 'Page key',
+                          helperText: 'Use home for the homepage.',
+                        ),
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? 'Enter a page key.'
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        value: selectedLayout,
+                        decoration: const InputDecoration(
+                          labelText: 'Layout type',
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'slideshow',
+                            child: Text('Slideshow'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'carousel',
+                            child: Text('Carousel'),
+                          ),
+                          DropdownMenuItem(value: 'grid', child: Text('Grid')),
+                          DropdownMenuItem(
+                            value: 'masonry',
+                            child: Text('Masonry'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          setDialogState(() {
+                            selectedLayout = value ?? 'slideshow';
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: headingController,
+                        decoration: const InputDecoration(
+                          labelText: 'Display heading (optional)',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: descriptionController,
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Description (optional)',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: intervalController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Slideshow interval (seconds)',
+                          helperText: 'Must be between 2 and 60.',
+                        ),
+                        validator: (value) {
+                          final interval = int.tryParse(value ?? '');
+                          if (interval == null ||
+                              interval < 2 ||
+                              interval > 60) {
+                            return 'Enter a whole number from 2 to 60.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (formKey.currentState!.validate()) {
+                    Navigator.pop(dialogContext, true);
+                  }
+                },
+                child: const Text('Create section'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (save != true) return;
+
+      await supabase.from('website_visual_sections').insert({
+        'section_key': sectionKeyController.text.trim(),
+        'title': titleController.text.trim(),
+        'page_key': pageController.text.trim(),
+        'layout_type': selectedLayout,
+        'heading': headingController.text.trim().isEmpty
+            ? null
+            : headingController.text.trim(),
+        'description': descriptionController.text.trim().isEmpty
+            ? null
+            : descriptionController.text.trim(),
+        'slideshow_interval': int.parse(intervalController.text.trim()),
+        'created_by': user.id,
+      });
+
+      if (mounted) {
+        _reloadWebsiteVisualSections();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Visual section created as an unpublished draft.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not create visual section: $e')),
+        );
+      }
+    } finally {
+      sectionKeyController.dispose();
+      titleController.dispose();
+      pageController.dispose();
+      headingController.dispose();
+      descriptionController.dispose();
+      intervalController.dispose();
+    }
   }
 
   Future<List<Map<String, dynamic>>> _loadAdminAccounts() async {
@@ -3444,6 +4024,7 @@ class _AdminPageState extends State<AdminPage> {
         _error = null;
         _documentsFuture = Future.value(<Map<String, dynamic>>[]);
         _galleryImagesFuture = Future.value(<Map<String, dynamic>>[]);
+        _visualSectionsFuture = Future.value(<Map<String, dynamic>>[]);
         _adminAccountsFuture = Future.value(<Map<String, dynamic>>[]);
       });
     }
@@ -3904,6 +4485,93 @@ class _AdminPageState extends State<AdminPage> {
                       ],
                     ),
                   ),
+                ),
+              ],
+              if (_canManage) ...[
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Website Visuals',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    FilledButton.icon(
+                      onPressed: _createWebsiteVisualSection,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add section'),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Refresh website visuals',
+                      onPressed: _reloadWebsiteVisualSections,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _visualSectionsFuture,
+                  builder: (context, visualSnapshot) {
+                    if (visualSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    if (visualSnapshot.hasError) {
+                      return Text(
+                        'Could not load website visual sections: '
+                        '${visualSnapshot.error}',
+                      );
+                    }
+
+                    final sections = visualSnapshot.data ?? [];
+
+                    if (sections.isEmpty) {
+                      return const Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            'No website visual sections have been created yet.',
+                          ),
+                        ),
+                      );
+                    }
+
+                    return Column(
+                      children: sections.map((section) {
+                        final title =
+                            section['title']?.toString() ?? 'Untitled section';
+                        final page = section['page_key']?.toString() ?? 'home';
+                        final layout =
+                            section['layout_type']?.toString() ?? 'grid';
+                        final published = section['is_published'] == true;
+                        final active = section['is_active'] == true;
+
+                        return Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.photo_library_outlined),
+                            title: Text(title),
+                            subtitle: Text(
+                              'Page: $page  |  Layout: $layout\n'
+                              'Published: ${published ? 'Yes' : 'No'}  |  '
+                              'Active: ${active ? 'Yes' : 'No'}',
+                            ),
+                            isThreeLine: true,
+                            trailing: TextButton.icon(
+                              onPressed: () =>
+                                  _manageWebsiteVisualImages(section),
+                              icon: const Icon(Icons.collections_outlined),
+                              label: const Text('Manage Images'),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
                 ),
               ],
               if (_canManage) ...[
