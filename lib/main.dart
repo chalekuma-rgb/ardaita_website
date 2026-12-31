@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:html' as html;
 import 'dart:typed_data';
@@ -27,7 +27,7 @@ const List<Map<String, String>> _ascaBuiltInGalleryAssets = [
     'name': 'The Chair and his Vice',
   },
   {'path': 'assets/Ardaita.jpg', 'name': 'Ardaita'},
-  {'path': 'assets/New_Logo.jpg', 'name': 'New logo'},
+  {'path': 'assets/ASCA.jpg', 'name': 'New logo'},
   {'path': 'assets/Finance Team.jpg', 'name': 'Finance Team'},
   {'path': 'assets/Legal Team.jpg', 'name': 'Legal Team'},
   {'path': 'assets/Operational Team.jpg', 'name': 'Operational Team'},
@@ -378,7 +378,7 @@ class _MainLayoutState extends State<MainLayout> {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  'assets/New_Logo.jpg',
+                  'assets/ASCA.jpg',
                   width: isCompact ? 42 : 50,
                   height: isCompact ? 42 : 50,
                   fit: BoxFit.cover,
@@ -925,7 +925,7 @@ class HomePage extends StatelessWidget {
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          'assets/New_Logo.jpg',
+                          'assets/ASCA.jpg',
                           width: 60,
                           height: 60,
                           fit: BoxFit.cover,
@@ -1222,7 +1222,7 @@ class _HomeWebsiteVisualsState extends State<_HomeWebsiteVisuals> {
                     SizedBox(height: isMobile ? 16 : 32),
 
                     Text(
-                      'Empowering Ardaita Together',
+                      'Empowering ASCA Together',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,
@@ -1310,7 +1310,7 @@ class _HomeWebsiteVisualsState extends State<_HomeWebsiteVisuals> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          child: const Text('Support Ardaita'),
+                          child: const Text('Support ASCA'),
                         ),
                       ],
                     ),
@@ -1462,7 +1462,7 @@ class WhoWeAreTab extends StatelessWidget {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  'assets/New_Logo.jpg',
+                  'assets/ASCA.jpg',
                   width: 100,
                   height: 100,
                   fit: BoxFit.cover,
@@ -1614,7 +1614,7 @@ class WhoWeAreTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'The association brings people connected to Ardaita together around a shared commitment to unity, opportunity, and lasting community wellbeing.',
+            'The association brings people connected to Ardaita and surrounding communities together around a shared commitment to unity, opportunity, and lasting community wellbeing.',
             style: TextStyle(fontSize: 18, height: 1.6, color: Colors.black87),
           ),
           const SizedBox(height: 28),
@@ -2116,7 +2116,7 @@ class InitiativesTab extends StatelessWidget {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  'assets/New_Logo.jpg',
+                  'assets/ASCA.jpg',
                   width: 100,
                   height: 100,
                   fit: BoxFit.cover,
@@ -5263,7 +5263,7 @@ class DonatePage extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           const Text(
-            'Your generous donation helps us continue our mission to empower the Ardaita community through education, health, and sustainable development.',
+            'Your generous donation helps us continue our mission to empower the Ardaita and Surrounding community through education, health, and sustainable development.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, height: 1.6),
           ),
